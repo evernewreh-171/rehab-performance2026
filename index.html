@@ -115,29 +115,29 @@
     <!-- 月份篩選器與口徑說明 -->
     <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
       <div class="flex items-center gap-2">
-        <span class="text-sm font-semibold text-slate-600">當年度分析區間篩選：</span>
+        <span class="text-sm font-semibold text-slate-600">分析區間篩選：</span>
         <select id="monthFilter" onchange="recalculateAndRender()" class="bg-white border border-slate-300 text-slate-800 text-sm rounded-lg px-3 py-1.5 font-medium shadow-sm">
           <option value="ALL">全部匯入月份累計</option>
         </select>
       </div>
       <div class="text-xs text-slate-500">
-        人力口徑：<b>職類實上總時數 ÷ 當月正職標準應上時數</b>｜熱點口徑：<b>該時段實際有開診天數平均（自動排除國定假日休診）</b>｜健保管控：僅計 <b>IC</b> 與 <b>2~6</b>
+        產值口徑：<b>優先採計歷年業績「實際申報點數」</b>（未結算月份自動以登記點數暫代）｜人力口徑：<b>職類實上時數 ÷ 正職標準應上時數</b>
       </div>
     </div>
 
     <!-- KPI 卡片 -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
       <div class="card p-4 border-l-4 border-l-blue-600">
-        <div class="text-xs font-semibold text-slate-500">登記服務人次 / 登記換算點數</div>
+        <div class="text-xs font-semibold text-slate-500">登記服務人次 / 全科總申報點數</div>
         <div class="mt-1 flex items-baseline gap-2">
           <span id="kpi-visits" class="text-2xl font-bold text-slate-800">0</span>
           <span class="text-xs text-slate-500">人次</span>
         </div>
-        <div id="kpi-total-pts" class="text-xs font-semibold text-blue-600 mt-1">登記總點數：0 點（含副木）</div>
+        <div id="kpi-total-pts" class="text-xs font-semibold text-blue-600 mt-1">總點數：0 點</div>
       </div>
 
       <div class="card p-4 border-l-4 border-l-indigo-600">
-        <div class="text-xs font-semibold text-slate-500">PT 物理治療登記產值 / 人均月產值</div>
+        <div class="text-xs font-semibold text-slate-500">PT 物理治療申報產值 / 人均月產值</div>
         <div class="mt-1 flex items-baseline gap-2">
           <span id="kpi-pt-pts" class="text-2xl font-bold text-slate-800">0</span>
           <span class="text-xs text-slate-500">點</span>
@@ -146,7 +146,7 @@
       </div>
 
       <div class="card p-4 border-l-4 border-l-emerald-600">
-        <div class="text-xs font-semibold text-slate-500">OT 職能治療登記產值（含副木）</div>
+        <div class="text-xs font-semibold text-slate-500">OT 職能治療申報產值（含副木）</div>
         <div class="mt-1 flex items-baseline gap-2">
           <span id="kpi-ot-pts" class="text-2xl font-bold text-slate-800">0</span>
           <span class="text-xs text-slate-500">點</span>
@@ -230,7 +230,7 @@
               <th class="py-2 px-2">4月</th><th class="py-2 px-2">5月</th><th class="py-2 px-2">6月</th>
               <th class="py-2 px-2">7月</th><th class="py-2 px-2">8月</th><th class="py-2 px-2">9月</th>
               <th class="py-2 px-2">10月</th><th class="py-2 px-2">11月</th><th class="py-2 px-2">12月</th>
-              <th class="py-2 px-2 bg-slate-200 font-bold">1-10月同期累計</th>
+              <th class="py-2 px-2 bg-slate-200 font-bold">同期累計</th>
               <th class="py-2 px-2 bg-slate-200 font-bold">全年度總計</th>
             </tr>
           </thead>
@@ -239,35 +239,40 @@
       </div>
     </div>
 
-    <!-- 分頁 2：職類產值與人力效能 -->
+    <!-- 分頁 2：職類產值與人力效能（優先採用歷年業績實際申報點數） -->
     <div id="tab-productivity" class="tab-content hidden space-y-6">
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div class="card p-5">
-          <h3 class="text-base font-bold text-slate-800 mb-1">各月 PT vs. OT 登記申報點數趨勢</h3>
-          <p class="text-xs text-slate-500 mb-4">OT 點數已自動合併當月副木申報點數</p>
+          <h3 class="text-base font-bold text-slate-800 mb-1">各月 PT vs. OT 實際申報點數趨勢</h3>
+          <p class="text-xs text-slate-500 mb-4">直接採用「歷年業績」實際申報點數（尚未結算月份以登記點數暫代）</p>
           <div class="h-72"><canvas id="chartMonthlyRevenue"></canvas></div>
         </div>
         <div class="card p-5">
-          <h3 class="text-base font-bold text-slate-800 mb-1">各月 PT vs. OT 人均產值（點數 / 實際 FTE）</h3>
-          <p class="text-xs text-slate-500 mb-4">公式與 Power BI 一致：職類實上總時數 ÷ 當月正職標準應上時數（排除行政人員）</p>
+          <h3 class="text-base font-bold text-slate-800 mb-1">各月 PT vs. OT 人均產值（實際申報點數 / FTE）</h3>
+          <p class="text-xs text-slate-500 mb-4">公式與 Power BI 一致：實際申報點數 ÷ (職類實上時數 ÷ 正職標準應上時數)</p>
           <div class="h-72"><canvas id="chartMonthlyPerFte"></canvas></div>
         </div>
       </div>
 
       <div class="card p-5 overflow-x-auto">
-        <h3 class="text-base font-bold text-slate-800 mb-3">各月份職類實際人力（FTE）、工時與產值明細表（與 Power BI 口徑一致）</h3>
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h3 class="text-base font-bold text-slate-800">各月份職類實際人力（FTE）、工時與實際申報產值明細表</h3>
+            <p class="text-xs text-slate-500">優先採用「歷年業績」實際申報點數計算；若該月歷年業績尚未填入則自動以登記點數暫估並標示</p>
+          </div>
+        </div>
         <table class="w-full text-sm text-left border-collapse">
           <thead>
             <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
               <th class="py-2.5 px-3">月份</th>
               <th class="py-2.5 px-3 text-right">PT 上班時數</th>
               <th class="py-2.5 px-3 text-right">PT 實際人力(FTE)</th>
-              <th class="py-2.5 px-3 text-right">PT 登記點數</th>
+              <th class="py-2.5 px-3 text-right">PT 申報點數</th>
               <th class="py-2.5 px-3 text-right">PT 人均產值</th>
               <th class="py-2.5 px-3 text-right">PT 每小時產值</th>
               <th class="py-2.5 px-3 text-right">OT 上班時數</th>
               <th class="py-2.5 px-3 text-right">OT 實際人力(FTE)</th>
-              <th class="py-2.5 px-3 text-right">OT 總點數(含副木)</th>
+              <th class="py-2.5 px-3 text-right">OT 申報點數(含副木)</th>
               <th class="py-2.5 px-3 text-right">OT 人均產值</th>
               <th class="py-2.5 px-3 text-right">OT 每小時產值</th>
             </tr>
@@ -658,10 +663,11 @@
 
     async function handleFiles(fileList) {
       const logMessages = [];
+      let uploadedScheduleOnly = false;
+
       for (const file of fileList) {
         const fname = file.name;
 
-        // 支援直接拖曳 data.js 預覽測試
         if (fname.endsWith('.js')) {
           try {
             const text = await file.text();
@@ -684,9 +690,11 @@
         const workbook = XLSX.read(data, { type: 'array', cellDates: true });
         const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
         const rows = XLSX.utils.sheet_to_json(firstSheet, { defval: '' });
-        if (!rows.length) continue;
+        const matrix = XLSX.utils.sheet_to_json(firstSheet, { header: 1, defval: '' });
+        if (!matrix.length) continue;
 
-        const cols = Object.keys(rows[0]).map(c => c.trim());
+        const cols = rows.length ? Object.keys(rows[0]).map(c => c.trim()) : [];
+        const topText = matrix.slice(0, 4).flat().map(v => String(v || '')).join(' ');
 
         if (cols.includes('病歷號') && (cols.includes('PT') || cols.includes('OT') || cols.includes('物理治療'))) {
           store.isPublicMode = false;
@@ -718,20 +726,31 @@
           setStatusBadge('status-splint', `副木紀錄 (${store.splints.length}筆)`);
           logMessages.push(`✔ 副木申請單：${fname}（${store.splints.length} 筆）`);
         }
-        else if (fname.includes('排班') || fname.includes('班表') || workbook.SheetNames.some(s => s.includes('復健治療科'))) {
-          parseScheduleWorkbook(workbook, fname, true);
+        else if (
+          fname.includes('排班') || fname.includes('班表') ||
+          topText.includes('排班表') || topText.includes('本月應上時數') ||
+          workbook.SheetNames.some(s => s.includes('復健治療科'))
+        ) {
+          const parsedYm = parseScheduleWorkbook(workbook, fname, true);
           setStatusBadge('status-schedule', `事後班表 (${Object.keys(store.schedules).length}個月)`);
-          logMessages.push(`✔ 事後排班表：${fname}`);
+          logMessages.push(`✔ 事後排班表：${fname}（識別為 ${parsedYm}）`);
+          uploadedScheduleOnly = true;
         } else {
           logMessages.push(`⚠ 未辨識檔案：${fname}`);
         }
       }
+
       document.getElementById('uploadLog').innerHTML = logMessages.join(' ｜ ');
-      if (store.dailyRecords.length > 0 || store.publicSnapshot) {
+      if (store.dailyRecords.length > 0 || store.publicSnapshot || Object.keys(store.schedules).length > 0) {
         document.getElementById('btnExportPublic').classList.remove('hidden');
       }
       updateMonthFilterOptions();
       recalculateAndRender();
+
+      // 若這次有上傳事後班表，自動切換到「2. 職類產值與人力效能」讓使用者立刻看到結果
+      if (uploadedScheduleOnly) {
+        switchTab('tab-productivity');
+      }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -749,6 +768,7 @@
         const vals = s1[r].slice(1, 13).map(v => (v === '' || v === null || isNaN(Number(v))) ? null : Number(v));
         const mPt = label.match(/^(\d{3})PT$/i);
         const mOt = label.match(/^(\d{3})OT$/i);
+        const mAvg = label.match(/^(\d{3})平均日人次$/i);
         if (mPt) {
           currentYr = mPt[1];
           if (!store.historyData[currentYr]) {
@@ -765,6 +785,8 @@
           store.historyData[currentYr].splint = vals.map(v => v || 0);
         } else if (label === 'PAC' && currentYr && store.historyData[currentYr]) {
           store.historyData[currentYr].pac = vals.map(v => v || 0);
+        } else if ((mAvg || label === '平均日人次') && currentYr && store.historyData[currentYr]) {
+          store.historyData[currentYr].dailyAvg = vals.map(v => v !== null ? Number(v.toFixed(2)) : null);
         }
       }
       if (workbook.SheetNames.length >= 2) {
@@ -779,6 +801,26 @@
           }
         }
       }
+    }
+
+    function getActualReportedPts(ym, histObj = store.historyData) {
+      if (!ym || !ym.includes('-')) return null;
+      const [yStr, mStr] = ym.split('-');
+      const rocYr = String(Number(yStr) - 1911);
+      const mIdx = Number(mStr) - 1;
+      const yData = histObj[rocYr];
+      if (!yData || mIdx < 0 || mIdx > 11) return null;
+
+      const ptVal = yData.pt[mIdx];
+      const otVal = yData.ot[mIdx];
+      const spVal = (yData.splint && yData.splint[mIdx]) ? yData.splint[mIdx] : 0;
+      if (ptVal === null && otVal === null) return null;
+      return {
+        ptActual: ptVal || 0,
+        otActual: (otVal || 0) + spVal,
+        otTreatOnly: otVal || 0,
+        splintActual: spVal
+      };
     }
 
     function parseDailyRecords(rows) {
@@ -855,15 +897,31 @@
       }
     }
 
+    // 智慧解析事後排班表（同時從表頭儲存格與檔名自動判斷 YYYY-MM）
     function parseScheduleWorkbook(workbook, fname, saveRaw = true) {
       if (saveRaw && !store.rawScheduleWbs.some(x => x.fname === fname)) {
         store.rawScheduleWbs.push({ wb: workbook, fname });
       }
-      const m = fname.match(/(20\d{2})(0[1-9]|1[0-2])/);
-      const ym = m ? `${m[1]}-${m[2]}` : fname.slice(0, 7);
-
       const sheet = workbook.Sheets[workbook.SheetNames[0]];
       const matrix = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
+
+      // 1. 優先從第一列儲存格解析年月（例如: 2026 年 11 月 或 115 年 11 月）
+      let ym = '';
+      const row0Text = (matrix[0] || []).map(v => String(v || '').trim()).join(' ');
+      const cellMatch = row0Text.match(/(20\d{2}|1\d{2})\s*年\s*(\d{1,2})\s*月/);
+      if (cellMatch) {
+        let yrNum = Number(cellMatch[1]);
+        if (yrNum < 200) yrNum += 1911;
+        ym = `${yrNum}-${String(cellMatch[2]).padStart(2, '0')}`;
+      }
+      // 2. 若儲存格未抓到，再從檔名抓 YYYYMM 或 11511
+      if (!ym) {
+        const mWest = fname.match(/(20\d{2})[-_年]?(0?[1-9]|1[0-2])/);
+        const mRoc = fname.match(/(1\d{2})[-_年]?(0?[1-9]|1[0-2])/);
+        if (mWest) ym = `${mWest[1]}-${String(mWest[2]).padStart(2, '0')}`;
+        else if (mRoc) ym = `${Number(mRoc[1]) + 1911}-${String(mRoc[2]).padStart(2, '0')}`;
+        else ym = fname.slice(0, 7);
+      }
 
       let idxExpected = -1, idxActual = -1;
       for (let r = 0; r < Math.min(5, matrix.length); r++) {
@@ -912,15 +970,22 @@
         stdHours
       };
 
+      // 若目前是公開快照模式，單獨補傳班表時也即時寫入快照並更新月份清單
       if (store.isPublicMode && store.publicSnapshot && store.publicSnapshot.byMonth) {
         const snap = store.publicSnapshot;
-        if (snap.byMonth[ym]) {
-          snap.byMonth[ym].ptFteSum = store.schedules[ym].ptFte;
-          snap.byMonth[ym].otFteSum = store.schedules[ym].otFte;
-          snap.byMonth[ym].ptHoursSum = store.schedules[ym].ptHours;
-          snap.byMonth[ym].otHoursSum = store.schedules[ym].otHours;
-          snap.byMonth[ym].fteMonths = 1;
+        if (!snap.months.includes(ym)) {
+          snap.months.push(ym);
+          snap.months.sort();
         }
+        if (!snap.byMonth[ym]) {
+          snap.byMonth[ym] = createEmptyMonthBucket();
+        }
+        snap.byMonth[ym].ptFteSum = store.schedules[ym].ptFte;
+        snap.byMonth[ym].otFteSum = store.schedules[ym].otFte;
+        snap.byMonth[ym].ptHoursSum = store.schedules[ym].ptHours;
+        snap.byMonth[ym].otHoursSum = store.schedules[ym].otHours;
+        snap.byMonth[ym].fteMonths = 1;
+
         let sumPtFte = 0, sumOtFte = 0, sumPtHrs = 0, sumOtHrs = 0, fteCnt = 0;
         Object.keys(snap.byMonth).filter(k => k !== 'ALL').forEach(k => {
           const mb = snap.byMonth[k];
@@ -940,6 +1005,26 @@
           snap.byMonth['ALL'].fteMonths = fteCnt;
         }
       }
+      return ym;
+    }
+
+    function createEmptyMonthBucket() {
+      return {
+        visits: 0, ptPts: 0, otTreatPts: 0, splintPts: 0,
+        ptFteSum: 0, otFteSum: 0, ptHoursSum: 0, otHoursSum: 0, fteMonths: 0,
+        codeStats: {}, idCounts: {}, srcStats: {},
+        dowDayCounts: [0,0,0,0,0,0],
+        shiftDowCounts: { '早班 (07:30-12:00)': [0,0,0,0,0,0], '午班 (12:00-17:00)': [0,0,0,0,0,0], '晚班 (17:00-21:00)': [0,0,0,0,0,0] },
+        heatmapAll: { '早班 (07:30-12:00)': [0,0,0,0,0,0], '午班 (12:00-17:00)': [0,0,0,0,0,0], '晚班 (17:00-21:00)': [0,0,0,0,0,0] },
+        heatmapSpec: {
+          ORTHO: { '早班 (07:30-12:00)': [0,0,0,0,0,0], '午班 (12:00-17:00)': [0,0,0,0,0,0], '晚班 (17:00-21:00)': [0,0,0,0,0,0] },
+          NEURO: { '早班 (07:30-12:00)': [0,0,0,0,0,0], '午班 (12:00-17:00)': [0,0,0,0,0,0], '晚班 (17:00-21:00)': [0,0,0,0,0,0] },
+          PEDS:  { '早班 (07:30-12:00)': [0,0,0,0,0,0], '午班 (12:00-17:00)': [0,0,0,0,0,0], '晚班 (17:00-21:00)': [0,0,0,0,0,0] }
+        },
+        specCounts: { ORTHO: 0, NEURO: 0, PEDS: 0, OTHER: 0 },
+        comboCounts: { bothPtOt: 0, onlyPt: 0, onlyOt: 0 },
+        complexPtCount: 0, totalPtCount: 0
+      };
     }
 
     function parseSplintRows(rows) {
@@ -985,7 +1070,7 @@
       if (sorted.includes(current)) sel.value = current;
       if (sorted.length) {
         const totalV = store.isPublicMode
-          ? store.publicSnapshot.byMonth['ALL'].visits
+          ? (store.publicSnapshot.byMonth['ALL']?.visits || 0)
           : store.dailyRecords.length;
         document.getElementById('dataRangeBadge').textContent = `資料期間：${sorted[0]} 至 ${sorted[sorted.length - 1]}（業務紀錄 ${totalV.toLocaleString()} 筆）`;
       }
@@ -1000,35 +1085,12 @@
 
       const byMonth = {};
       keys.forEach(k => {
-        byMonth[k] = {
-          visits: 0,
-          ptPts: 0,
-          otTreatPts: 0,
-          splintPts: 0,
-          ptFteSum: 0,
-          otFteSum: 0,
-          ptHoursSum: 0,
-          otHoursSum: 0,
-          fteMonths: 0,
-          codeStats: {},
-          idCounts: {},
-          srcStats: {},
-          activeDatesByDow: [new Set(), new Set(), new Set(), new Set(), new Set(), new Set()],
-          activeDatesByShiftDow: {
-            '早班 (07:30-12:00)': [new Set(), new Set(), new Set(), new Set(), new Set(), new Set()],
-            '午班 (12:00-17:00)': [new Set(), new Set(), new Set(), new Set(), new Set(), new Set()],
-            '晚班 (17:00-21:00)': [new Set(), new Set(), new Set(), new Set(), new Set(), new Set()]
-          },
-          heatmapAll: { '早班 (07:30-12:00)': [0,0,0,0,0,0], '午班 (12:00-17:00)': [0,0,0,0,0,0], '晚班 (17:00-21:00)': [0,0,0,0,0,0] },
-          heatmapSpec: {
-            ORTHO: { '早班 (07:30-12:00)': [0,0,0,0,0,0], '午班 (12:00-17:00)': [0,0,0,0,0,0], '晚班 (17:00-21:00)': [0,0,0,0,0,0] },
-            NEURO: { '早班 (07:30-12:00)': [0,0,0,0,0,0], '午班 (12:00-17:00)': [0,0,0,0,0,0], '晚班 (17:00-21:00)': [0,0,0,0,0,0] },
-            PEDS:  { '早班 (07:30-12:00)': [0,0,0,0,0,0], '午班 (12:00-17:00)': [0,0,0,0,0,0], '晚班 (17:00-21:00)': [0,0,0,0,0,0] }
-          },
-          specCounts: { ORTHO: 0, NEURO: 0, PEDS: 0, OTHER: 0 },
-          comboCounts: { bothPtOt: 0, onlyPt: 0, onlyOt: 0 },
-          complexPtCount: 0,
-          totalPtCount: 0
+        byMonth[k] = createEmptyMonthBucket();
+        byMonth[k].activeDatesByDow = [new Set(), new Set(), new Set(), new Set(), new Set(), new Set()];
+        byMonth[k].activeDatesByShiftDow = {
+          '早班 (07:30-12:00)': [new Set(), new Set(), new Set(), new Set(), new Set(), new Set()],
+          '午班 (12:00-17:00)': [new Set(), new Set(), new Set(), new Set(), new Set(), new Set()],
+          '晚班 (17:00-21:00)': [new Set(), new Set(), new Set(), new Set(), new Set(), new Set()]
         };
       });
 
@@ -1212,26 +1274,35 @@
       } else {
         snap = buildAggregatedSnapshot();
       }
+      const hist = (snap && snap.historyData) ? snap.historyData : store.historyData;
 
       const selectedMonth = document.getElementById('monthFilter').value;
-      const bucket = snap.byMonth[selectedMonth] || snap.byMonth['ALL'];
-      if (!bucket) {
-        renderHistorySection(snap);
-        return;
-      }
+      const bucket = snap.byMonth[selectedMonth] || snap.byMonth['ALL'] || createEmptyMonthBucket();
 
-      const periodOtTotal = bucket.otTreatPts + bucket.splintPts;
-      const grandTotal = bucket.ptPts + periodOtTotal;
+      const activeMonths = selectedMonth === 'ALL'
+        ? (snap.months || []).filter(m => m !== 'ALL')
+        : [selectedMonth];
+
+      let kpiPtPts = 0, kpiOtPts = 0;
+      activeMonths.forEach(m => {
+        const mb = snap.byMonth[m];
+        if (!mb) return;
+        const act = getActualReportedPts(m, hist);
+        kpiPtPts += act ? act.ptActual : mb.ptPts;
+        kpiOtPts += act ? act.otActual : (mb.otTreatPts + mb.splintPts);
+      });
+
+      const grandTotal = kpiPtPts + kpiOtPts;
       const avgPtFte = bucket.fteMonths ? (bucket.ptFteSum / bucket.fteMonths) : 0;
       const avgOtFte = bucket.fteMonths ? (bucket.otFteSum / bucket.fteMonths) : 0;
-      const ptPerFteMonth = bucket.ptFteSum > 0 ? Math.round(bucket.ptPts / bucket.ptFteSum) : 0;
-      const otPerFteMonth = bucket.otFteSum > 0 ? Math.round(periodOtTotal / bucket.otFteSum) : 0;
+      const ptPerFteMonth = bucket.ptFteSum > 0 ? Math.round(kpiPtPts / bucket.ptFteSum) : 0;
+      const otPerFteMonth = bucket.otFteSum > 0 ? Math.round(kpiOtPts / bucket.otFteSum) : 0;
 
-      document.getElementById('kpi-visits').textContent = bucket.visits.toLocaleString();
-      document.getElementById('kpi-total-pts').textContent = `登記總點數：${grandTotal.toLocaleString()} 點（含副木 ${bucket.splintPts.toLocaleString()} 點）`;
-      document.getElementById('kpi-pt-pts').textContent = bucket.ptPts.toLocaleString();
+      document.getElementById('kpi-visits').textContent = (bucket.visits || 0).toLocaleString();
+      document.getElementById('kpi-total-pts').textContent = `申報總點數：${grandTotal.toLocaleString()} 點（含副木）`;
+      document.getElementById('kpi-pt-pts').textContent = kpiPtPts.toLocaleString();
       document.getElementById('kpi-pt-fte').textContent = `實際人力：${avgPtFte.toFixed(2)} FTE｜人均：${ptPerFteMonth.toLocaleString()} 點/月`;
-      document.getElementById('kpi-ot-pts').textContent = periodOtTotal.toLocaleString();
+      document.getElementById('kpi-ot-pts').textContent = kpiOtPts.toLocaleString();
       document.getElementById('kpi-ot-fte').textContent = `實際人力：${avgOtFte.toFixed(2)} FTE｜人均：${otPerFteMonth.toLocaleString()} 點/月`;
 
       store.nhiList = snap.nhiList || [];
@@ -1248,7 +1319,7 @@
       renderProductivitySection(snap);
       renderSpecialtySection();
       renderHeatmapSection(bucket);
-      renderCodesSection(bucket.codeStats, grandTotal);
+      renderCodesSection(bucket.codeStats, bucket.ptPts + bucket.otTreatPts + bucket.splintPts);
       renderDemographicsSection(bucket);
       renderNhiTable();
       renderInsightsSection(bucket);
@@ -1350,14 +1421,14 @@
           <tr class="hover:bg-slate-50">
             <td class="py-2 px-3 font-semibold">${ymKey}</td>
             <td class="py-2 px-3 text-right">${reg.ptPts.toLocaleString()}</td>
-            <td class="py-2 px-3 text-right font-medium text-indigo-700">${aPt.toLocaleString()}</td>
-            <td class="py-2 px-3 text-right">${fmtDiff(diffPt)}</td>
+            <td class="py-2 px-3 text-right font-medium text-indigo-700">${aPt ? aPt.toLocaleString() : '-'}</td>
+            <td class="py-2 px-3 text-right">${aPt ? fmtDiff(diffPt) : '-'}</td>
             <td class="py-2 px-3 text-right">${reg.otTreatPts.toLocaleString()}</td>
-            <td class="py-2 px-3 text-right font-medium text-emerald-700">${aOt.toLocaleString()}</td>
-            <td class="py-2 px-3 text-right">${fmtDiff(diffOt)}</td>
+            <td class="py-2 px-3 text-right font-medium text-emerald-700">${aOt ? aOt.toLocaleString() : '-'}</td>
+            <td class="py-2 px-3 text-right">${aOt ? fmtDiff(diffOt) : '-'}</td>
             <td class="py-2 px-3 text-right">${reg.splintPts.toLocaleString()}</td>
             <td class="py-2 px-3 text-right">${aSp.toLocaleString()}</td>
-            <td class="py-2 px-3 text-right font-bold">${fmtDiff(diffAll)}</td>
+            <td class="py-2 px-3 text-right font-bold">${aPt ? fmtDiff(diffAll) : '<span class="text-xs text-slate-400">尚未申報</span>'}</td>
           </tr>`;
       }
 
@@ -1388,20 +1459,21 @@
       years.forEach(yr => {
         const yObj = hist[yr];
         const rowVals = monthLabels.map((_, i) => yObj.pt[i] === null ? null : ((yObj.pt[i] || 0) + (yObj.ot[i] || 0) + (yObj.splint[i] || 0)));
-        const sub10 = sumRange(yObj, validMonthIndices, false);
+        const subSync = sumRange(yObj, validMonthIndices, false);
         const full12 = sumRange(yObj, [0,1,2,3,4,5,6,7,8,9,10,11], false);
 
         matBody.innerHTML += `
           <tr class="hover:bg-slate-50 ${yr === latestYr ? 'bg-blue-50/40 font-semibold' : ''}">
             <td class="py-2 px-2 text-left font-bold text-slate-800">${yObj.label}</td>
             ${rowVals.map(v => `<td class="py-2 px-2">${v !== null ? v.toLocaleString() : '-'}</td>`).join('')}
-            <td class="py-2 px-2 bg-slate-100 font-bold text-blue-700">${sub10.toLocaleString()}</td>
+            <td class="py-2 px-2 bg-slate-100 font-bold text-blue-700">${subSync.toLocaleString()}</td>
             <td class="py-2 px-2 bg-slate-100 font-bold">${full12.toLocaleString()}</td>
           </tr>`;
       });
     }
 
     function renderProductivitySection(snap) {
+      const hist = (snap && snap.historyData) ? snap.historyData : store.historyData;
       const months = (snap.months || []).filter(m => m !== 'ALL');
       const tbody = document.getElementById('tableProductivityBody');
       tbody.innerHTML = '';
@@ -1410,36 +1482,43 @@
 
       months.forEach(m => {
         const b = snap.byMonth[m];
-        const otAll = b.otTreatPts + b.splintPts;
-        const ptAvg = b.ptFteSum > 0 ? Math.round(b.ptPts / b.ptFteSum) : 0;
-        const otAvg = b.otFteSum > 0 ? Math.round(otAll / b.otFteSum) : 0;
-        const ptHrRate = b.ptHoursSum > 0 ? (b.ptPts / b.ptHoursSum).toFixed(1) : '-';
-        const otHrRate = b.otHoursSum > 0 ? (otAll / b.otHoursSum).toFixed(1) : '-';
+        const act = getActualReportedPts(m, hist);
+        const isEst = !act;
 
-        ptTotals.push(b.ptPts);
-        otTotals.push(otAll);
+        const ptPtsVal = act ? act.ptActual : b.ptPts;
+        const otPtsVal = act ? act.otActual : (b.otTreatPts + b.splintPts);
+
+        const ptAvg = b.ptFteSum > 0 ? Math.round(ptPtsVal / b.ptFteSum) : 0;
+        const otAvg = b.otFteSum > 0 ? Math.round(otPtsVal / b.otFteSum) : 0;
+        const ptHrRate = b.ptHoursSum > 0 ? (ptPtsVal / b.ptHoursSum).toFixed(1) : '-';
+        const otHrRate = b.otHoursSum > 0 ? (otPtsVal / b.otHoursSum).toFixed(1) : '-';
+
+        ptTotals.push(ptPtsVal);
+        otTotals.push(otPtsVal);
         ptPerFtes.push(ptAvg);
         otPerFtes.push(otAvg);
 
+        const estBadge = (isEst && ptPtsVal > 0) ? '<span class="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-normal">登記暫估</span>' : '';
+
         tbody.innerHTML += `
           <tr class="hover:bg-slate-50">
-            <td class="py-2 px-3 font-semibold">${m}</td>
+            <td class="py-2 px-3 font-semibold whitespace-nowrap">${m}${estBadge}</td>
             <td class="py-2 px-3 text-right text-slate-500">${b.ptHoursSum ? b.ptHoursSum.toFixed(1) : '-'}</td>
             <td class="py-2 px-3 text-right font-semibold text-indigo-700">${b.ptFteSum ? b.ptFteSum.toFixed(2) : '-'}</td>
-            <td class="py-2 px-3 text-right">${b.ptPts.toLocaleString()}</td>
+            <td class="py-2 px-3 text-right">${ptPtsVal ? ptPtsVal.toLocaleString() : '-'}</td>
             <td class="py-2 px-3 text-right font-bold">${ptAvg ? ptAvg.toLocaleString() : '-'}</td>
-            <td class="py-2 px-3 text-right text-slate-600">${ptHrRate}</td>
+            <td class="py-2 px-3 text-right text-slate-600">${ptPtsVal ? ptHrRate : '-'}</td>
             <td class="py-2 px-3 text-right text-slate-500">${b.otHoursSum ? b.otHoursSum.toFixed(1) : '-'}</td>
             <td class="py-2 px-3 text-right font-semibold text-emerald-700">${b.otFteSum ? b.otFteSum.toFixed(2) : '-'}</td>
-            <td class="py-2 px-3 text-right">${otAll.toLocaleString()}</td>
+            <td class="py-2 px-3 text-right">${otPtsVal ? otPtsVal.toLocaleString() : '-'}</td>
             <td class="py-2 px-3 text-right font-bold">${otAvg ? otAvg.toLocaleString() : '-'}</td>
-            <td class="py-2 px-3 text-right text-slate-600">${otHrRate}</td>
+            <td class="py-2 px-3 text-right text-slate-600">${otPtsVal ? otHrRate : '-'}</td>
           </tr>`;
       });
 
       drawChart('chartMonthlyRevenue', 'bar', months, [
-        { label: 'PT 登記申報點數', data: ptTotals, backgroundColor: '#4f46e5', borderRadius: 4 },
-        { label: 'OT 登記申報點數 (含副木)', data: otTotals, backgroundColor: '#10b981', borderRadius: 4 }
+        { label: 'PT 實際申報點數', data: ptTotals, backgroundColor: '#4f46e5', borderRadius: 4 },
+        { label: 'OT 實際申報點數 (含副木)', data: otTotals, backgroundColor: '#10b981', borderRadius: 4 }
       ]);
 
       drawChart('chartMonthlyPerFte', 'line', months, [
