@@ -12,10 +12,11 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
-  <!-- 選用：載入同目錄下的無個資公開統計檔 data.js（供 GitHub Pages 團隊共享） -->
+  <!-- 動態加上時間戳記載入 data.js，強制破除瀏覽器與 GitHub Pages 舊快取 -->
   <script>
-  document.write('<script src="data.js?v=' + Date.now() + '" onerror="window.__PUBLIC_DATA__=null;"><\/script>');
-</script>
+    window.__PUBLIC_DATA__ = null;
+    document.write('<script src="data.js?v=' + Date.now() + '"><\/script>');
+  </script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&display=swap');
     html { scroll-behavior: smooth; }
@@ -180,127 +181,4 @@
               <option value="PT">僅 PT 物理治療點數</option>
               <option value="OT_ALL">僅 OT 職能治療點數 (含副木)</option>
               <option value="SPLINT">僅副木申報點數</option>
-              <option value="DAILY_AVG">平均每日治療人次</option>
-            </select>
-          </div>
-          <div class="h-72"><canvas id="chartHistoryYoY"></canvas></div>
-        </div>
-
-        <div class="card p-5">
-          <div class="mb-3">
-            <h3 class="text-base font-bold text-slate-800">115 年（2026）「實際申報」vs.「每日登記換算」比較</h3>
-            <p class="text-xs text-slate-500">比對歷年業績表實際申報點數與全院累計+副木表單登記估算點數</p>
-          </div>
-          <div class="h-72"><canvas id="chartReconcile2026"></canvas></div>
-        </div>
-      </div>
-
-      <div class="card p-5 overflow-x-auto">
-        <div class="mb-3">
-          <h3 class="text-base font-bold text-slate-800">115 年（2026）逐月「實際申報」vs.「每日登記」差異對帳表</h3>
-          <p class="text-xs text-slate-500">差異 = 實際申報點數 − 每日登記換算點數</p>
-        </div>
-        <table class="w-full text-sm text-left border-collapse">
-          <thead>
-            <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
-              <th class="py-2.5 px-3">月份</th>
-              <th class="py-2.5 px-3 text-right">PT 登記點數</th>
-              <th class="py-2.5 px-3 text-right">PT 實際申報</th>
-              <th class="py-2.5 px-3 text-right">PT 差額</th>
-              <th class="py-2.5 px-3 text-right">OT 登記點數</th>
-              <th class="py-2.5 px-3 text-right">OT 實際申報</th>
-              <th class="py-2.5 px-3 text-right">OT 差額</th>
-              <th class="py-2.5 px-3 text-right">副木表單登記</th>
-              <th class="py-2.5 px-3 text-right">副木實際申報</th>
-              <th class="py-2.5 px-3 text-right">全科總差額</th>
-            </tr>
-          </thead>
-          <tbody id="tableReconcileBody" class="divide-y divide-slate-100"></tbody>
-        </table>
-      </div>
-
-      <div class="card p-5 overflow-x-auto">
-        <h3 class="text-base font-bold text-slate-800 mb-3">112–115 年各月實際申報點數明細總表（PT + OT + 副木，不含 PAC）</h3>
-        <table class="w-full text-xs text-right border-collapse">
-          <thead>
-            <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
-              <th class="py-2 px-2 text-left">年度 / 項目</th>
-              <th class="py-2 px-2">1月</th><th class="py-2 px-2">2月</th><th class="py-2 px-2">3月</th>
-              <th class="py-2 px-2">4月</th><th class="py-2 px-2">5月</th><th class="py-2 px-2">6月</th>
-              <th class="py-2 px-2">7月</th><th class="py-2 px-2">8月</th><th class="py-2 px-2">9月</th>
-              <th class="py-2 px-2">10月</th><th class="py-2 px-2">11月</th><th class="py-2 px-2">12月</th>
-              <th class="py-2 px-2 bg-slate-200 font-bold">1-10月同期累計</th>
-              <th class="py-2 px-2 bg-slate-200 font-bold">全年度總計</th>
-            </tr>
-          </thead>
-          <tbody id="tableHistoryMatrixBody" class="divide-y divide-slate-100"></tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- 分頁 2：職類產值與人力效能 -->
-    <div id="tab-productivity" class="tab-content hidden space-y-6">
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div class="card p-5">
-          <h3 class="text-base font-bold text-slate-800 mb-1">各月 PT vs. OT 登記申報點數趨勢</h3>
-          <p class="text-xs text-slate-500 mb-4">OT 點數已自動合併當月副木申報點數</p>
-          <div class="h-72"><canvas id="chartMonthlyRevenue"></canvas></div>
-        </div>
-        <div class="card p-5">
-          <h3 class="text-base font-bold text-slate-800 mb-1">各月 PT vs. OT 人均產值（點數 / 實際 FTE）</h3>
-          <p class="text-xs text-slate-500 mb-4">公式與 Power BI 一致：職類實上總時數 ÷ 當月正職標準應上時數（排除行政人員）</p>
-          <div class="h-72"><canvas id="chartMonthlyPerFte"></canvas></div>
-        </div>
-      </div>
-
-      <div class="card p-5 overflow-x-auto">
-        <h3 class="text-base font-bold text-slate-800 mb-3">各月份職類實際人力（FTE）、工時與產值明細表（與 Power BI 口徑一致）</h3>
-        <table class="w-full text-sm text-left border-collapse">
-          <thead>
-            <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
-              <th class="py-2.5 px-3">月份</th>
-              <th class="py-2.5 px-3 text-right">PT 上班時數</th>
-              <th class="py-2.5 px-3 text-right">PT 實際人力(FTE)</th>
-              <th class="py-2.5 px-3 text-right">PT 登記點數</th>
-              <th class="py-2.5 px-3 text-right">PT 人均產值</th>
-              <th class="py-2.5 px-3 text-right">PT 每小時產值</th>
-              <th class="py-2.5 px-3 text-right">OT 上班時數</th>
-              <th class="py-2.5 px-3 text-right">OT 實際人力(FTE)</th>
-              <th class="py-2.5 px-3 text-right">OT 總點數(含副木)</th>
-              <th class="py-2.5 px-3 text-right">OT 人均產值</th>
-              <th class="py-2.5 px-3 text-right">OT 每小時產值</th>
-            </tr>
-          </thead>
-          <tbody id="tableProductivityBody" class="divide-y divide-slate-100"></tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- 分頁 3：骨科 / 神經科 / 小兒 結構與熱點 -->
-    <div id="tab-specialty" class="tab-content hidden space-y-6">
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div class="card p-5">
-          <h3 class="text-base font-bold text-slate-800 mb-1">三大服務族群業務量比例</h3>
-          <p class="text-xs text-slate-500 mb-3">小兒（來源=小兒）｜神經科（有申報OT）｜骨科（僅申報PT）</p>
-          <div class="h-64"><canvas id="chartSpecialtyPie"></canvas></div>
-        </div>
-        <div class="card p-5 lg:col-span-2">
-          <h3 class="text-base font-bold text-slate-800 mb-1">骨科 / 神經科 / 小兒 每月服務人次消長趨勢</h3>
-          <p class="text-xs text-slate-500 mb-3">觀察各月三大族群就診人數變化</p>
-          <div class="h-64"><canvas id="chartSpecialtyMonthly"></canvas></div>
-        </div>
-      </div>
-
-      <div class="card p-5 overflow-x-auto">
-        <h3 class="text-base font-bold text-slate-800 mb-3">各月份骨科 / 神經科 / 小兒 人次與佔比明細</h3>
-        <table class="w-full text-sm text-left border-collapse">
-          <thead>
-            <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
-              <th class="py-2.5 px-3">月份</th>
-              <th class="py-2.5 px-3 text-right text-blue-700">骨科 (純PT) 人次</th>
-              <th class="py-2.5 px-3 text-right">骨科佔比</th>
-              <th class="py-2.5 px-3 text-right text-emerald-700">神經科 (含OT) 人次</th>
-              <th class="py-2.5 px-3 text-right">神經科佔比</th>
-              <th class="py-2.5 px-3 text-right text-amber-700">小兒復健人次</th>
-              <th class="py-2.5 px-3 text-right">小兒佔比</th>
-              <th class="py-2.5 px-3 text-right">其他(
+              <option value="DAILY_
