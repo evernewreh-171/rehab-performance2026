@@ -13,7 +13,9 @@
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
   <!-- 選用：載入同目錄下的無個資公開統計檔 data.js（供 GitHub Pages 團隊共享） -->
-  <script src="data.js" onerror="window.__PUBLIC_DATA__=null;"></script>
+  <script>
+  document.write('<script src="data.js?v=' + Date.now() + '" onerror="window.__PUBLIC_DATA__=null;"><\/script>');
+</script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&display=swap');
     html { scroll-behavior: smooth; }
